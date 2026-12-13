@@ -106,7 +106,7 @@ make init
 make keys           # CloudFront signing key pair, in private/keys/
 make apply          # ~5–10 min (certificate + distribution)
 make push-key       # private key → Secrets Manager, local copy deleted
-make credentials    # passphrase + grid pattern
+make credentials    # passphrase + grid pattern (or `make passphrase` if the grid is not required)
 make deploy-web     # login page + browser app
 ```
 
