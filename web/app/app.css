@@ -64,6 +64,8 @@ tr:hover td { background: var(--hover); }
 .dl { width: 2rem; text-align: center; cursor: default; }
 td.name { word-break: break-word; }
 .detail { display: block; font-size: 0.78rem; color: var(--muted); }
+.detail a { color: inherit; }
+.detail a:hover { color: var(--accent); }
 @media (max-width: 600px) {
   .date { display: none; }
 }

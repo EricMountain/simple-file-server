@@ -81,11 +81,16 @@ function el(tag, attrs = {}, text) {
   return e;
 }
 
-function row({ name, href, isDir, size, mtime, detail, download }) {
+function row({ name, href, isDir, size, mtime, detail, detailHref, download }) {
   const tr = el("tr", { class: isDir ? "dir" : "file" });
   const td = el("td", { class: "name" });
   td.appendChild(el("a", { href }, (isDir ? "📁 " : "") + name));
-  if (detail) td.appendChild(el("span", { class: "detail" }, detail));
+  if (detail) {
+    const span = el("span", { class: "detail" });
+    if (detailHref) span.appendChild(el("a", { href: detailHref, title: "Open folder" }, detail));
+    else span.textContent = detail;
+    td.appendChild(span);
+  }
   tr.appendChild(td);
   tr.appendChild(el("td", { class: "num" }, human(size)));
   tr.appendChild(el("td", { class: "date" }, fmtDate(mtime)));
@@ -129,7 +134,9 @@ function render() {
     })(root);
     for (const f of sorted(hits).slice(0, MAX_RESULTS)) {
       const parent = f.path.includes("/") ? f.path.slice(0, f.path.lastIndexOf("/")) : "";
-      tbody.appendChild(row({ ...f, href: fileUrl(f.path), detail: parent, download: true }));
+      tbody.appendChild(
+        row({ ...f, href: fileUrl(f.path), detail: parent, detailHref: "#/" + encodePath(parent), download: true }),
+      );
     }
     $("status").textContent =
       hits.length > MAX_RESULTS ? `${hits.length} matches, showing ${MAX_RESULTS}` : `${hits.length} matches`;
@@ -192,6 +199,16 @@ let searchTimer;
 $("search").addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(render, 150);
+});
+// A search result's folder link may point at the folder already in the hash,
+// which fires no hashchange: leave the search by hand then.
+$("list").addEventListener("click", (e) => {
+  const a = e.target.closest(".detail a");
+  if (a && a.getAttribute("href") === (location.hash || "#/")) {
+    e.preventDefault();
+    $("search").value = "";
+    render();
+  }
 });
 window.addEventListener("hashchange", () => {
   $("search").value = "";
