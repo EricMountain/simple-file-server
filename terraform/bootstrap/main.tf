@@ -3,7 +3,7 @@
 # left alone. Its state lives in private/ (deployment-specific), via `make bootstrap`.
 
 terraform {
-  required_version = ">= 1.17"
+  required_version = ">= 1.14"
 
   backend "local" {
     path = "../../private/bootstrap.tfstate"

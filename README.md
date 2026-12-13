@@ -97,7 +97,7 @@ creating a new site and moving the files across.
 
 ## First-time setup
 
-Prerequisites: Terraform ≥ 1.17, AWS CLI, `uv`, `openssl`, Node (tests only).
+Prerequisites: Terraform ≥ 1.14, AWS CLI, `uv`, `openssl`, Node (tests only).
 Run everything through `make`, which picks up the profile from `private/config.mk`.
 
 ```sh
