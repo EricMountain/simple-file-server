@@ -1,7 +1,7 @@
 "use strict";
 // Browses the tree described by /_index/manifest.json (written by tools/sync.py).
 // Every request rides on the CloudFront signed cookies; a 403 means the session
-// ended, and reloading shows the login page at the current URL.
+// ended, and the page switches to a "session expired" screen (see below).
 
 const $ = (id) => document.getElementById(id);
 const FILES = "/files/";
@@ -164,7 +164,7 @@ async function load() {
     return;
   }
   if (res.status === 403) {
-    location.reload(); // session expired -> login page
+    sessionExpired();
     return;
   }
   if (res.status === 404) {
@@ -205,5 +205,37 @@ $("logout").addEventListener("click", async () => {
   }).catch(() => {});
   location.replace("/");
 });
+
+// --- Session expiry ----------------------------------------------------------
+// The cookies are HttpOnly, so the page can't read their expiry. Instead it asks
+// CloudFront: a cheap HEAD on the manifest answers 403 once they stop being
+// valid (expired, signed out elsewhere, key rotated). Checked every minute while
+// the tab is visible, and as soon as it becomes visible again.
+
+let expired = false;
+
+function sessionExpired() {
+  if (expired) return;
+  expired = true;
+  clearInterval(sessionTimer);
+  const here = location.pathname + location.search + location.hash;
+  $("relogin").href = "/login/index.html?next=" + encodeURIComponent(here);
+  document.body.classList.add("expired");
+  $("expired").hidden = false;
+  $("relogin").focus();
+}
+
+async function checkSession() {
+  if (expired || document.hidden) return;
+  try {
+    const res = await fetch("/_index/manifest.json", { method: "HEAD", cache: "no-store", credentials: "same-origin" });
+    if (res.status === 403) sessionExpired();
+  } catch {
+    // Offline: say nothing; the next check will tell.
+  }
+}
+
+const sessionTimer = setInterval(checkSession, 60_000);
+document.addEventListener("visibilitychange", checkSession);
 
 load();

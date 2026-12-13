@@ -108,7 +108,11 @@ async function submit(ev) {
   }
   if (res.status === 204) {
     say("Signed in.", "ok");
-    location.replace(nextUrl());
+    // Always do a real load. The app keeps the folder in the #fragment, so after
+    // a session expiry the target is often this very URL, and location.replace()
+    // to a URL differing only by its fragment fetches nothing.
+    history.replaceState(null, "", nextUrl());
+    location.reload();
     return;
   }
   const info = await res.json().catch(() => ({}));

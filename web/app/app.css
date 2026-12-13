@@ -67,3 +67,19 @@ td.name { word-break: break-word; }
 @media (max-width: 600px) {
   .date { display: none; }
 }
+
+/* Session expired: replaces the whole page. */
+body.expired > header,
+body.expired > main { display: none; }
+#expired { max-width: 26rem; margin: 18vh auto 0; padding: 0 1.2rem; text-align: center; }
+#expired h1 { font-size: 1.4rem; font-weight: 600; margin: 0 0 0.5rem; }
+#expired p { color: var(--muted); margin: 0 0 1.5rem; }
+#relogin {
+  display: inline-block;
+  padding: 0.55rem 1.4rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+#relogin:hover { text-decoration: none; filter: brightness(1.1); }
