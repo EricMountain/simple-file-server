@@ -72,8 +72,13 @@ data "aws_cloudfront_cache_policy" "caching_disabled" {
 resource "aws_cloudfront_origin_request_policy" "auth" {
   name = "${local.name_prefix}-auth"
 
+  # CloudFront strips Set-Cookie from origin responses for cookies it doesn't
+  # forward, so without this list login "succeeds" but no session cookie arrives.
   cookies_config {
-    cookie_behavior = "none"
+    cookie_behavior = "whitelist"
+    cookies {
+      items = ["CloudFront-Policy", "CloudFront-Signature", "CloudFront-Key-Pair-Id"]
+    }
   }
 
   headers_config {
