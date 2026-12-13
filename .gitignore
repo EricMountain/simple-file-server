@@ -1,0 +1,15 @@
+# Deployment-specific settings live in private/, a separate repository.
+# private.example/ is the template for it.
+private/
+
+# Symlinks into private/, created by `make link`. Ignored so a clone has no
+# dangling links.
+terraform/terraform.tfvars
+terraform/backend.hcl
+
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform/.build/
+.DS_Store
+__pycache__/

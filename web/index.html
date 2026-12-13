@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Files</title>
+  <link rel="stylesheet" href="/app/app.css">
+  <script src="/app/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav id="crumbs" aria-label="Path"></nav>
+    <input id="search" type="search" placeholder="Search all files" autocomplete="off">
+    <button id="logout" type="button">Sign out</button>
+  </header>
+  <main>
+    <p id="status"></p>
+    <table id="list" hidden>
+      <thead>
+        <tr>
+          <th data-sort="name" class="name">Name</th>
+          <th data-sort="size" class="num">Size</th>
+          <th data-sort="mtime" class="date">Modified</th>
+          <th class="dl"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+</body>
+</html>

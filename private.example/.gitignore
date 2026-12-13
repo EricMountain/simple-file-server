@@ -1,0 +1,4 @@
+# Never commit the signing private key: `make push-key` uploads and deletes it.
+keys/*_private.pem
+*.tfstate.backup
+.DS_Store

@@ -1,0 +1,50 @@
+# Settings for tools/tiering.py (`make tiering`): would S3 Intelligent-Tiering pay
+# off for this site? Every setting is optional; the values shown are the defaults.
+
+# The tree to analyse. Defaults to SRC from config.mk.
+# source = "~/path/to/tree"
+
+# Defaults to AWS_REGION from config.mk. Built-in prices exist for us-east-1 and
+# eu-west-3; for any other region, set every key of [prices] below.
+# region = "eu-west-3"
+
+# Name patterns to skip, on top of the ones sync.py always skips.
+exclude = []
+
+# Which timestamp counts as the last access: "atime", "mtime" or "newest".
+# Local timestamps don't see downloads through the site. If something reads the
+# whole tree (a backup, Spotlight), atime is useless: use "mtime".
+last_access = "newest"
+
+# Files idle this long are assumed to stay unread after the switch; the rest are
+# assumed read at least monthly.
+cold_after_days = 90
+
+# Override the timestamps with what you know. Globs match the path relative to
+# the source, and * also matches /: "Archive/*" covers everything below Archive.
+# cold wins over hot.
+hot = []    # e.g. ["Current/*", "*.md"]
+cold = []   # e.g. ["Archive/*", "Photos/20[01]?/*"]
+
+# Opt-in tiers. Objects there must be restored before they can be read, so the
+# site can't download them until then. Leave off unless that's acceptable.
+archive_access = false
+archive_access_days = 90         # 90–730
+deep_archive_access = false
+deep_archive_access_days = 180   # 180–730
+
+# Report window, and the settled monthly saving below which it isn't worth it.
+horizon_months = 12
+min_monthly_saving = 1.0
+
+# USD. Override any price: storage per GB-month, the rest per 1,000 objects.
+[prices]
+# standard = 0.024
+# frequent = 0.024
+# infrequent = 0.0131
+# archive_instant = 0.005
+# archive = 0.0045
+# deep_archive = 0.002
+# monitoring = 0.0025
+# transition = 0.01
+# put = 0.0053

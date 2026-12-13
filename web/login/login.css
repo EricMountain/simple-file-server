@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1d1d1f;
+  --muted: #6e6e73;
+  --bg: #f5f5f7;
+  --card: #fff;
+  --line: #d2d2d7;
+  --accent: #0a66c2;
+  --err: #c0262d;
+  --ok: #1f7a3a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f5f5f7;
+    --muted: #a1a1a6;
+    --bg: #111113;
+    --card: #1c1c1e;
+    --line: #3a3a3c;
+    --accent: #4c9bff;
+    --err: #ff6b6b;
+    --ok: #5fd07f;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font: 16px/1.4 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+main {
+  width: min(22rem, 92vw);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+h1 { margin: 0 0 1rem; font-size: 1.3rem; }
+form { display: grid; gap: 0.4rem; }
+label, .grid-head span { font-size: 0.85rem; color: var(--muted); }
+input {
+  font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  margin-bottom: 0.6rem;
+}
+#code { font-family: ui-monospace, monospace; letter-spacing: 0.3em; }
+.grid-head { display: flex; justify-content: space-between; align-items: baseline; }
+table {
+  border-collapse: collapse;
+  margin: 0.2rem auto 0.9rem;
+  font-family: ui-monospace, monospace;
+  font-size: 1.35rem;
+  user-select: none;
+}
+th { font-size: 0.75rem; color: var(--muted); font-weight: normal; padding: 0 0.4rem; }
+td {
+  width: 2.4rem;
+  height: 2.4rem;
+  text-align: center;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+button {
+  font: inherit;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button.link { background: none; color: var(--accent); padding: 0; font-size: 0.85rem; }
+#msg { min-height: 1.4em; margin: 0.4rem 0 0; font-size: 0.9rem; }
+#msg.err { color: var(--err); }
+#msg.ok { color: var(--ok); }
