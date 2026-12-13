@@ -15,6 +15,7 @@
       <label for="passphrase">Passphrase</label>
       <input id="passphrase" name="passphrase" type="password" autocomplete="current-password" required autofocus>
 
+      <div id="factor2">
       <div class="grid-head">
         <span>Your cells, in order</span>
         <button type="button" id="refresh" class="link" title="New grid">↻ new grid</button>
@@ -23,6 +24,7 @@
 
       <label for="code">Code</label>
       <input id="code" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="16" autocomplete="off" required>
+      </div>
 
       <button type="submit" id="submit">Sign in</button>
       <p id="msg" role="status"></p>

@@ -61,6 +61,15 @@ variable "bind_session_to_ip" {
   default     = false
 }
 
+variable "grid_code" {
+  description = <<-EOT
+    Require the grid code (pattern-based second factor) at login. Set to false to
+    sign in with the passphrase alone; the login page then hides the grid.
+  EOT
+  type        = bool
+  default     = true
+}
+
 variable "lockout_threshold" {
   description = "Failed logins before the exponential lockout starts."
   type        = number

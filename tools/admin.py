@@ -6,6 +6,7 @@
 """Manage the auth secret for the site.
 
   admin.py set-credentials     prompt for passphrase + grid pattern, store hashes
+                               (--passphrase-only when grid_code = false)
   admin.py push-key PEM        store the CloudFront signing private key
   admin.py show-pattern        print the stored pattern on a grid (to recall it)
   admin.py practice            offline drill: shows a grid, checks your code
@@ -128,12 +129,18 @@ class Secret:
 
 def cmd_set_credentials(args) -> None:
     s = Secret(args.secret or tf_output("auth_secret_arn"))
+    if args.pattern_only and args.passphrase_only:
+        sys.exit("--pattern-only and --passphrase-only are exclusive")
     if not args.pattern_only:
         p1 = getpass.getpass("New passphrase: ")
         if len(p1) < MIN_PASSPHRASE:
             sys.exit(f"passphrase must be at least {MIN_PASSPHRASE} characters")
         if getpass.getpass("Repeat: ") != p1:
             sys.exit("passphrases differ")
+    if args.passphrase_only:
+        s.merge(passphrase=scrypt_record(p1))
+        print("Stored. The Lambda picks it up within 5 minutes (or on its next cold start).")
+        return
     print(
         "\nGrid pattern: an ORDERED list of 4-8 cells, e.g. 'A1 E1 E5 A5 C3'.\n"
         "Columns A-E left to right, rows 1-5 top to bottom. Cells may repeat.\n"
@@ -204,6 +211,7 @@ def main() -> None:
 
     p = sub.add_parser("set-credentials")
     p.add_argument("--pattern-only", action="store_true", help="change the grid pattern, keep the passphrase")
+    p.add_argument("--passphrase-only", action="store_true", help="change the passphrase, keep (or skip) the pattern")
     p.set_defaults(fn=cmd_set_credentials)
 
     p = sub.add_parser("push-key")

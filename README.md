@@ -27,6 +27,11 @@ screen recorder alone sees the grid but not the passphrase. Someone with **both*
 can recover the pattern after about 2 observed logins; that's the accepted limit.
 If you suspect it, change the pattern: `make pattern`.
 
+**Turning the grid code off:** set `grid_code = false` in `terraform.tfvars` and
+`make apply`. Login then takes the passphrase alone and the page hides the grid.
+No pattern needs to be stored; set the passphrase with `make passphrase`. With it
+off, a keylogger alone is enough to get in, so keep `alert_email` set.
+
 Other properties:
 
 - **Challenges:** each one works once, for 120 s.
@@ -144,7 +149,7 @@ a `WatchPaths` on the tree.
 | Task | Command |
 |---|---|
 | Locked out (lockout clears itself in ≤ 1 h) | `make unlock` |
-| Change passphrase and pattern, or pattern only | `make credentials` / `make pattern` (takes effect within 5 min) |
+| Change passphrase and pattern, or one of them | `make credentials` / `make passphrase` / `make pattern` (takes effect within 5 min) |
 | Forgot pattern | `make show-pattern` (needs AWS admin access) |
 | Log out every session (e.g. lost laptop) | `make keys && make apply && make push-key` |
 | Update the web UI | `make deploy-web` |

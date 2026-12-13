@@ -7,7 +7,7 @@ KEYS         := private/keys
 SYNC_PROFILE ?= sfs-$(TF_VAR_site_id)-sync
 SRC          ?=
 
-.PHONY: help check-private link bootstrap init plan apply keys push-key credentials pattern practice show-pattern unlock deploy-web sync sync-verify tiering test fmt
+.PHONY: help check-private link bootstrap init plan apply keys push-key credentials passphrase pattern practice show-pattern unlock deploy-web sync sync-verify tiering test fmt
 
 help:
 	@grep -hE '^[a-z-]+:.*?## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*?## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -45,6 +45,9 @@ push-key: check-private ## Store the private signing key in the auth secret and 
 
 credentials: check-private ## Set passphrase and grid pattern
 	tools/admin.py set-credentials
+
+passphrase: check-private ## Change only the passphrase (enough when grid_code = false)
+	tools/admin.py set-credentials --passphrase-only
 
 pattern: check-private ## Change only the grid pattern
 	tools/admin.py set-credentials --pattern-only

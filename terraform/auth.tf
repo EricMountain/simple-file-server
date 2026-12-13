@@ -1,4 +1,5 @@
-# Login Lambda: issues a grid challenge, verifies passphrase + grid code, and sets
+# Login Lambda: issues a grid challenge, verifies passphrase + grid code (unless
+# grid_code = false), and sets
 # CloudFront signed cookies. Reached only through CloudFront (/auth/*) via a
 # function URL locked down with OAC.
 
@@ -13,7 +14,7 @@ data "archive_file" "auth" {
 # Created empty here; tools/admin.py writes its JSON value:
 #   { "cf_private_key_pem": "...",
 #     "passphrase": { "salt": b64, "hash": b64, "N": .., "r": .., "p": .. },
-#     "pattern": [cell indices 0..24] }
+#     "pattern": [cell indices 0..24] }   (not needed when grid_code = false)
 # Keeping values out of Terraform keeps them out of state.
 
 resource "aws_secretsmanager_secret" "auth" {
@@ -138,6 +139,7 @@ resource "aws_lambda_function" "auth" {
       SESSION_SECONDS   = tostring(var.session_hours * 3600)
       BIND_IP           = tostring(var.bind_session_to_ip)
       LOCKOUT_THRESHOLD = tostring(var.lockout_threshold)
+      GRID_CODE         = tostring(var.grid_code)
       ALERT_TOPIC_ARN   = try(aws_sns_topic.alerts[0].arn, "")
     }
   }

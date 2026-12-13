@@ -65,7 +65,10 @@ async function loadChallenge() {
     return;
   }
   nonce = body.nonce;
-  renderGrid(body.grid);
+  // A null grid means the server has the grid code turned off.
+  $("factor2").hidden = !body.grid;
+  $("code").required = !!body.grid;
+  if (body.grid) renderGrid(body.grid);
   $("submit").disabled = false;
   // Fetch a fresh grid a bit before this one expires server-side.
   expiryTimer = setTimeout(() => {
@@ -111,10 +114,10 @@ async function submit(ev) {
   const info = await res.json().catch(() => ({}));
   if (res.status === 429) say("Too many failed attempts; locked for a while.", "err");
   else if (info.error === "expired") say("That grid had expired. Use the new one.", "err");
-  else say("Incorrect. Use the new grid.", "err");
-  // Every attempt consumes its grid.
+  else say($("factor2").hidden ? "Incorrect." : "Incorrect. Use the new grid.", "err");
+  // Every attempt consumes its challenge.
   await loadChallenge();
-  $("code").focus();
+  $($("factor2").hidden ? "passphrase" : "code").focus();
 }
 
 $("login").addEventListener("submit", submit);

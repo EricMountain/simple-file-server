@@ -1,6 +1,7 @@
 // Auth Lambda behind CloudFront /auth/*:
-//   GET  /auth/challenge  -> { nonce, grid, expiresIn }
+//   GET  /auth/challenge  -> { nonce, grid, expiresIn }  (grid is null when GRID_CODE=false)
 //   POST /auth/login      { nonce, passphrase, code } -> 204 + signed cookies
+//                         (code is ignored when GRID_CODE=false)
 //   POST /auth/logout     -> 204 + expired cookies
 //
 // Never answer 403: CloudFront maps 403 to the login page for the whole
@@ -30,6 +31,7 @@ const env = process.env;
 const TABLE = env.TABLE_NAME;
 const SESSION_SECONDS = Number(env.SESSION_SECONDS || 43200);
 const THRESHOLD = Number(env.LOCKOUT_THRESHOLD || 5);
+const GRID_CODE = env.GRID_CODE !== "false"; // second factor on unless explicitly disabled
 const CHALLENGE_TTL = 120;
 const FAIL_FLOOR_MS = 1000; // every failed login takes at least this long
 const LOCK_KEY = { pk: { S: "lock" } };
@@ -44,7 +46,8 @@ async function secret() {
   if (secretCache.value && Date.now() - secretCache.at < 300_000) return secretCache.value;
   const out = await sm.send(new GetSecretValueCommand({ SecretId: env.SECRET_ARN }));
   const value = JSON.parse(out.SecretString);
-  for (const k of ["cf_private_key_pem", "passphrase", "pattern"]) {
+  const required = ["cf_private_key_pem", "passphrase", ...(GRID_CODE ? ["pattern"] : [])];
+  for (const k of required) {
     if (!value[k]) throw new Error(`secret is missing ${k}; run tools/admin.py`);
   }
   secretCache = { value, at: Date.now() };
@@ -113,13 +116,15 @@ async function challenge() {
     return json(429, { error: "locked", retryAfter: lockedFor }, { headers: { "retry-after": String(lockedFor) } });
   }
   const nonce = newNonce();
-  const grid = makeGrid();
+  // Without the grid code the challenge is still issued: it carries the
+  // single-use nonce and the lockout check.
+  const grid = GRID_CODE ? makeGrid() : null;
   await ddb.send(
     new PutItemCommand({
       TableName: TABLE,
       Item: {
         pk: { S: `ch#${nonce}` },
-        grid: { S: grid },
+        ...(grid && { grid: { S: grid } }),
         exp: { N: String(now() + CHALLENGE_TTL) },
         ttl: { N: String(now() + CHALLENGE_TTL + 3600) },
       },
@@ -146,7 +151,7 @@ async function login(event, ip) {
   } catch {
     return json(400, { error: "bad request" });
   }
-  const { nonce, passphrase, code } = req;
+  const { nonce, passphrase, code = "" } = req;
   if (
     typeof nonce !== "string" || nonce.length > 64 ||
     typeof passphrase !== "string" || passphrase.length > 1024 ||
@@ -158,6 +163,7 @@ async function login(event, ip) {
   const s = await secret();
 
   // Single use: the conditional delete succeeds for exactly one request.
+  let live = false;
   let grid = null;
   try {
     const out = await ddb.send(
@@ -168,15 +174,22 @@ async function login(event, ip) {
         ReturnValues: "ALL_OLD",
       }),
     );
-    if (Number(out.Attributes.exp.N) >= now()) grid = out.Attributes.grid.S;
+    if (Number(out.Attributes.exp.N) >= now()) {
+      live = true;
+      grid = out.Attributes.grid?.S ?? null;
+    }
   } catch (e) {
     if (e.name !== "ConditionalCheckFailedException") throw e;
   }
 
   // Always run scrypt, so timing doesn't reveal which factor failed.
   const passOk = await verifyPassphrase(passphrase, s.passphrase);
-  const codeOk = grid !== null && safeEqual(code.replace(/\s+/g, ""), expectedCode(grid, s.pattern));
-  if (grid === null) return fail({ error: "expired" });
+  // A challenge issued while the grid code was off has no grid; if the setting
+  // has since been turned on, it fails rather than skipping the factor.
+  const codeOk = GRID_CODE
+    ? grid !== null && safeEqual(code.replace(/\s+/g, ""), expectedCode(grid, s.pattern))
+    : true;
+  if (!live) return fail({ error: "expired" });
   if (!(passOk && codeOk)) return fail();
 
   await ddb.send(new DeleteItemCommand({ TableName: TABLE, Key: LOCK_KEY }));
