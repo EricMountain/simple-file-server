@@ -65,9 +65,10 @@ data "aws_cloudfront_cache_policy" "caching_disabled" {
   name = "Managed-CachingDisabled"
 }
 
-# The auth Lambda needs: the body hash header (mandatory for POST through OAC to a
-# function URL), content-type, and the viewer's IP for cookie binding. Host must
-# NOT be forwarded to a function URL.
+# The auth Lambda needs content-type and the viewer's IP for cookie binding. Host
+# must NOT be forwarded to a function URL. x-amz-content-sha256 (mandatory for
+# POST through OAC to a function URL) is reserved: CloudFront rejects it here, but
+# reads it from the viewer request when OAC signs, so clients just send it.
 resource "aws_cloudfront_origin_request_policy" "auth" {
   name = "${local.name_prefix}-auth"
 
@@ -78,7 +79,7 @@ resource "aws_cloudfront_origin_request_policy" "auth" {
   headers_config {
     header_behavior = "whitelist"
     headers {
-      items = ["x-amz-content-sha256", "content-type", "CloudFront-Viewer-Address"]
+      items = ["content-type", "CloudFront-Viewer-Address"]
     }
   }
 
